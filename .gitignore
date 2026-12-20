@@ -1,0 +1,24 @@
+# Keep personal files local. Only these distribution files belong in Git.
+*
+!/.gitignore
+!/README.md
+!/init.py
+!/Z_MANAGER/
+!/Z_MANAGER/core/
+!/Z_MANAGER/core/desk.py
+!/Z_MANAGER/core/board.html
+!/Z_MANAGER/core/domains.json
+!/templates/
+!/templates/project.json
+!/templates/result.json
+!/templates/agent.md
+!/templates/note.md
+!/examples/
+!/examples/field-notes/
+!/examples/field-notes/project.json
+!/examples/field-notes/route.md
+!/examples/field-notes/observations.md
+!/tools/
+!/tools/pack.py
+!/tests/
+!/tests/test_starter.py

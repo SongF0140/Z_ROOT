@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>工作台 · Z_ROOT</title>
+<style>
+:root{--ink:#152f2a;--sub:#526b64;--dark:#123d36;--sea:#006c58;--mint:#dcefe5;--fog:#f3f6f2;--line:#dce5df;--amber:#f4cb68;--paper:#fff;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--fog)}
+a{color:var(--sea);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+button,input,select{font:inherit;color:inherit}button{background:none;cursor:pointer;border:0;padding:0}
+:focus-visible{outline:3px solid #cf9013;outline-offset:4px}
+aside{position:fixed;inset:0 auto 0 0;width:224px;background:var(--dark);color:#ecf9ef;display:flex;flex-direction:column;padding:36px 22px;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font:700 22px var(--mono);letter-spacing:1px;padding:0 10px;margin-bottom:44px}
+.brand svg{width:32px;height:32px}nav{display:grid;gap:6px}
+nav button,aside a,.how{display:flex;gap:13px;align-items:center;text-align:left;width:100%;padding:11px 14px;border-radius:9px;color:#d5eae1;font-size:15px}
+nav svg,.how svg,.search svg{width:19px;height:19px;flex:none}
+nav button:hover,aside a:hover,.how:hover{background:#23554b;text-decoration:none}
+nav button[aria-pressed=true]{background:#e3f3e9;color:var(--dark);font-weight:650}
+aside h2{font-size:12px;letter-spacing:2px;color:#a2c7b9;margin:37px 14px 9px}
+aside a{font-size:14px;overflow-wrap:anywhere;justify-content:space-between}
+aside a:after{content:"↗";color:#9ac3b4}
+.how{margin-top:auto;border-top:1px solid #376057;padding-top:19px;border-radius:0;font-size:14px}
+main{margin-left:224px;padding:42px clamp(28px,5vw,94px) 72px;max-width:1450px}
+header,.row,.tools,.actions,.titleline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.row,.tools,.titleline{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,39px);line-height:1.32;letter-spacing:-1px}
+#date{font-size:14px;color:var(--sub);margin-top:5px}
+.search{background:white;border:1px solid var(--line);display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:12px;color:var(--sub)}
+input{border:none;background:none;min-width:0;width:190px;font-size:14px}
+input:focus{outline:none}.search:focus-within{border-color:var(--sea)}
+#focus{margin:32px 0 40px;padding:30px 36px 32px;background:#e0efe6;border:1px solid #d4e8dc;border-radius:20px;position:relative;isolation:isolate;overflow:hidden}
+#map{position:absolute;right:0;top:0;width:44%;height:100%;z-index:-1}
+#focus .copy{width:65%;overflow-wrap:anywhere}
+.label{display:flex;gap:10px;align-items:center;color:var(--sea);font-size:13px;font-weight:650;letter-spacing:1px}
+.label:before{content:"";height:9px;width:9px;border-radius:50%;background:var(--sea);box-shadow:0 0 0 4px #c1e1d2;margin:0 3px}
+.label em{font-style:normal;padding:1px 8px;background:#ffffffa6;border-radius:4px;font-size:12px}
+#focus h2{font:700 clamp(26px,3vw,36px)/1.35 "STZhongsong","Microsoft YaHei",sans-serif;margin:15px 0 10px}
+#focus p{color:#36594d;max-width:620px}
+#focus .next{display:flex;gap:12px;color:var(--ink);margin-top:12px}
+.next b{flex:none;color:var(--sea)}
+.actions{gap:21px;margin-top:23px;font-size:14px;font-weight:600}
+.primary{display:inline-flex;gap:18px;align-items:center;background:var(--sea);color:white;padding:10px 18px;border-radius:9px}
+.primary:hover{background:var(--dark);text-decoration:none}
+.tools{margin:30px 0 16px}
+h2{font-size:21px}select{padding:8px 25px 8px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:white}
+#count{font:14px var(--mono);color:var(--sub);margin-left:11px}
+.list{border-radius:15px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+article{border-bottom:1px solid var(--line);padding:22px 24px;overflow-wrap:anywhere}article:last-child{border-bottom:none}
+h3{font-size:18px;line-height:1.5}article p{color:var(--sub);font-size:14px;max-width:760px;margin-top:7px}
+.meta{color:var(--sub);font-size:13px;margin-bottom:5px}
+.status{padding:3px 10px;border-radius:6px;background:var(--mint);color:#205948;font-size:12px;font-weight:600}
+.wait{background:#fff0cb;color:#755109}.neutral{background:var(--fog);color:var(--sub)}
+article .actions{margin-top:15px;font-weight:500}.actions button,.text{color:var(--sea);font-weight:600}
+.actions button:hover,.text:hover{text-decoration:underline}
+#resultsTitle{margin:32px 0 14px}.empty{padding:26px;color:var(--sub)}.empty button{margin-left:10px}
+footer{margin-top:30px;color:var(--sub);font-size:13px}footer a{margin-left:14px}
+dialog{border:1px solid var(--line);border-radius:18px;color:var(--ink);padding:27px;max-width:min(550px,92vw);box-shadow:0 12px 65px #132f2520}
+dialog::backdrop{background:#10292378}dialog p{margin:16px 0 6px}
+#close{font-size:25px;line-height:1;padding:6px}
+code{display:block;overflow-wrap:anywhere;padding:12px;background:var(--fog);border-radius:8px;font:14px/1.6 var(--mono)}
+[hidden]{display:none!important}
+@media(max-width:1000px){aside{width:194px;padding:28px 15px}main{margin-left:194px;padding:30px 26px}#focus{padding:26px}.search input{width:150px}#focus .copy{width:75%}#map{width:33%}}
+@media(max-width:780px){
+ aside{position:static;width:auto;padding:16px 18px 13px;display:block}main{margin:0;padding:24px 18px}
+ .brand{margin:0 0 14px;padding:0;font-size:19px}.brand svg{width:26px;height:26px}
+ nav{display:flex;gap:4px}nav button{padding:8px 9px;justify-content:center;font-size:14px;gap:6px}
+ .how{position:absolute;top:13px;right:14px;padding:5px;width:auto;border:none}
+ #links{display:flex;gap:13px;overflow:auto;margin-top:8px}#links:empty{display:none}#links a{flex:none;width:auto;padding:5px 0;gap:5px;font-size:13px}aside h2{display:none}
+ #focus{margin:21px 0 25px;padding:22px;border-radius:15px}#map{width:44%;height:115px;opacity:.48}
+ #focus .copy{width:100%}#focus h2{max-width:80%;font-size:25px}#focus p{font-size:14px}
+ .tools{margin:25px 0 12px}.search{width:100%;padding:8px 12px}.search input{flex:1}
+ .actions{gap:14px}article{padding:18px}h2{font-size:19px}.row{gap:9px}
+}
+@media(max-width:380px){nav button{font-size:13px}nav svg{display:none}.tools{gap:6px;flex-wrap:wrap}select{max-width:47%}}
+</style>
+<aside>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#e3f3e9" d="M1 4h29L12 22H3L16 10H1zm32 28H4l18-18h9L18 26h15z"/><circle cx="31" cy="5" r="4" fill="#f4cb68"/></svg>Z_ROOT</div>
+<nav aria-label="视图">
+<button data-view="home" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>工作台</button>
+<button data-view="projects" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7V5h7l2 3h9v12H3zM3 11h18"/></svg>项目档案</button>
+<button data-view="results" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>成果库</button>
+</nav>
+<h2 id="linksHeading">工作区与资料</h2><div id="links"></div>
+<button class="how" id="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9 10a3 3 0 1 1 4 2.8q-1 .4-1 2M12 16.5v1.7"/></svg>使用指南</button>
+</aside>
+<main>
+<header><div><h1 id="heading">今日工作台</h1><p id="date"></p></div>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" placeholder="搜索项目、成果或下一步" aria-label="搜索项目和成果"></label></header>
+<section id="focus">
+<svg id="map" viewBox="0 0 400 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs><linearGradient id="fade"><stop stop-color="#e0efe6"/><stop offset=".48" stop-color="#e0efe6" stop-opacity="0"/></linearGradient>
+<pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M12 13h3m-1.5-1.5v3" stroke="#5d9682" stroke-opacity=".4"/></pattern></defs>
+<rect width="400" height="320" fill="url(#grid)"/><g id="contours" fill="none" stroke="#7fb5a2" stroke-width="1.1"></g>
+<rect width="400" height="320" fill="url(#fade)"/>
+<path d="M85 320Q102 283 167 265T236 193Q237 163 198 145T183 93Q202 78 261 82L308 76" stroke="#086f5b" stroke-dasharray="5 5" fill="none" stroke-width="2.4"/>
+<g fill="#fff" stroke="#086f5b" stroke-width="3"><circle cx="167" cy="265" r="6"/><circle cx="198" cy="145" r="6"/><circle cx="308" cy="76" r="13" fill="#f4cb68"/></g><circle cx="308" cy="76" r="4" fill="#123d36"/>
+</svg><div class="copy" id="focusText"></div></section>
+<div class="tools"><h2><span id="listTitle">项目档案</span><span id="count" aria-live="polite"></span></h2>
+<select id="domain" aria-label="选择领域"><option value="">全部领域</option></select></div>
+<div class="list" id="projects"></div>
+<h2 id="resultsTitle">成果与证据</h2><div class="list" id="results"></div>
+<footer>本地工作台<a href="today.md">Markdown 摘要 ↗</a><a href="../../README.md">使用说明 ↗</a></footer>
+</main>
+<dialog id="help"><div class="titleline"><h2 id="helpTitle"></h2><button id="close" aria-label="关闭">×</button></div><div id="instructions"></div></dialog>
+<script id="model" type="application/json"><!--ZROOT_DATA--></script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('model').textContent);
+const names=new Map(data.domains.map(x=>[x.id,x.name]));
+$('date').textContent=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
+for(let i=0;i<18;i++){
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path'),k=1+i*.113;
+ path.setAttribute('d','M-79 5C-74-41 -43-75 6-60S99-37 82 21S33 40 5 65S-88 71 -79 5Z');
+ path.setAttribute('transform','translate(314 193) rotate('+(-15+i*2)+') scale('+k+')');
+ $('contours').append(path);
+}
+function el(parent,tag,text,cls){
+ const node=document.createElement(tag);if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;parent.append(node);return node;
+}
+function link(parent,title,path,cls){
+ const a=el(parent,'a',title,path?cls:'');a.href=path;return a;
+}
+function btn(parent,label,fn){const b=el(parent,'button',label,'text');b.onclick=fn;return b}
+function guide(project){
+ const box=$('instructions');box.replaceChildren();
+ $('helpTitle').textContent=project?'项目交接':'使用工作台';
+ if(project){
+  el(box,'p','在根目录运行以下命令，核对交接内容后再决定分享范围。');
+  el(box,'code','python init.py --brief '+project.id);
+  el(box,'p',project.limits);link(box,'协作和复核说明 ↗','../../templates/agent.md');
+ }else{
+  el(box,'p','在根目录运行命令，替换项目标识和名称。');
+  el(box,'code','python init.py --new my-project --title "我的项目"');
+  el(box,'p','打开项目档案，在编辑器内更新进度、下一步和成果。保存后刷新工作台。');
+  el(box,'code','python init.py --open');
+  el(box,'p','登记已有工作区时，替换下面的领域和路径。');
+  el(box,'code','python init.py --domain photo=摄影 --workspace photo=../PHOTO');
+  link(box,'查看完整说明 ↗','../../README.md');
+ }
+ $('help').showModal();
+}
+$('guide').onclick=()=>guide();$('close').onclick=()=>$('help').close();
+$('linksHeading').hidden=!data.links.length;
+for(const l of data.links)link($('links'),l.title,l.path);
+for(const d of data.domains)$('domain').add(new Option(d.name,d.id));
+let view='home';
+function go(v){
+ view=v;$('query').value='';$('domain').value='';
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(v===b.dataset.view));
+ $('heading').textContent={home:'今日工作台',projects:'项目档案',results:'成果库'}[view];render();
+}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>go(b.dataset.view);
+function render(){
+ const q=$('query').value.toLowerCase().trim(),domain=$('domain').value;
+ const has=(...values)=>values.join(' ').toLowerCase().includes(q);
+ const available=data.projects.filter(p=>!domain||domain===p.domain);
+ const match=p=>has(p.title,p.id,p.status,p.resume,p.next,names.get(p.domain));
+ const items=available.filter(p=>match(p)||p.results.some(r=>has(r.title,r.description)));
+ const outputs=available.flatMap(p=>p.results.filter(r=>match(p)||has(r.title,r.description)).map(r=>[p,r]));
+ const results=view==='results',home=view==='home',pbox=$('projects'),rbox=$('results');
+ $('listTitle').textContent=results?'成果与证据':home?'项目档案':'全部项目';
+ $('count').textContent=results?outputs.length:items.length;
+ $('focus').hidden=!home||!items.length||!!q;
+ if(!$('focus').hidden){
+  const p=items.find(o=>o.status==='进行中')||items[0],f=$('focusText');f.replaceChildren();
+  const label=el(f,'div',p.status==='进行中'?'继续上次的工作':p.status,'label');
+  el(label,'em',data.demo?'示例项目':names.get(p.domain));
+  el(f,'h2',p.title);el(f,'p',p.resume);
+  const next=el(f,'div',undefined,'next');el(next,'b','下一步');el(next,'span',p.next);
+  const a=el(f,'div',undefined,'actions');link(a,'打开工作入口 ↗',p.source,'primary');
+  btn(a,data.demo?'创建我的项目':'查看交接',()=>guide(data.demo?null:p));
+ }
+ pbox.hidden=results;rbox.hidden=view==='projects';$('resultsTitle').hidden=!home;
+ pbox.replaceChildren();rbox.replaceChildren();
+ for(const p of items){
+  const a=el(pbox,'article'),head=el(a,'div',undefined,'row');
+  el(head,'div',names.get(p.domain)+'   /   '+p.id+(data.demo?' · 示例':''),'meta');
+  el(head,'span',p.status,'status '+(p.status==='待确认'?'wait':p.status==='进行中'?'':'neutral'));
+  el(a,'h3',p.title);el(a,'p',p.resume);if(!home||q)el(a,'p','下一步 · '+p.next);
+  const actions=el(a,'div',undefined,'actions');link(actions,'工作入口 ↗',p.source);
+  link(actions,'查看档案 ↗',p.file);btn(actions,'项目交接',()=>guide(p));
+ }
+ for(const [p,r] of outputs){
+  const a=el(rbox,'article');el(a,'div',p.title+(data.demo?' · 示例':''),'meta');
+  el(a,'h3',r.title);el(a,'p',r.description);
+  const actions=el(a,'div',undefined,'actions');link(actions,'打开成果 ↗',r.path);
+  link(actions,'核对证据 ↗',r.evidence);link(actions,'来源项目 ↗',p.source);
+ }
+ for(const [box,what] of [[pbox,'项目'],[rbox,'成果']]){
+  if(box.childElementCount)continue;
+  const msg=el(box,'div',q||domain?'没有匹配的'+what:'还没有登记'+what,'empty');
+  if(q||domain)btn(msg,'清除筛选',()=>go(view));
+  else link(msg,'  查看填写示例 ↗','../../examples/field-notes/project.json');
+ }
+}
+$('query').oninput=render;$('domain').onchange=render;render();
+</script>
+</html>

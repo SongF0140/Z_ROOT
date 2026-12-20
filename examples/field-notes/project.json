@@ -1,0 +1,17 @@
+{
+  "title": "社区声音地图",
+  "domain": "general",
+  "status": "进行中",
+  "resume": "完成林荫道和老桥的第一轮试听，整理了两处声音样本的文字摘要。",
+  "next": "选择傍晚的第三个采样点，沿用相同的记录格式。",
+  "source": "examples/field-notes/observations.md",
+  "limits": "示例均为虚构数据。只演示记录和核对流程。",
+  "results": [
+    {
+      "title": "声音散步路线",
+      "description": "两段步行路线，依据两条虚构的观察记录编排。",
+      "path": "examples/field-notes/route.md",
+      "evidence": "examples/field-notes/observations.md"
+    }
+  ]
+}
