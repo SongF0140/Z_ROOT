@@ -1,0 +1,29 @@
+{
+  "goal": "把两处声音观察整理成一份可复核的社区散步指南",
+  "domains": {
+    "field": "社区观察",
+    "editing": "内容编辑"
+  },
+  "roles": [
+    {
+      "id": "archive",
+      "title": "资料整理员",
+      "domain": "editing",
+      "mission": "给每段路线附上观察记录，标明尚未现场核对的部分。",
+      "skills": ["pdf"],
+      "tools": ["notes"]
+    }
+  ],
+  "workspaces": {
+    "field": "examples"
+  },
+  "projects": [
+    {
+      "id": "walk",
+      "domain": "field",
+      "title": "声音散步指南",
+      "root": "examples/field-notes",
+      "next": "先读 observations.md，把林荫道和老桥两处记录与 route.md 逐项核对。"
+    }
+  ]
+}
