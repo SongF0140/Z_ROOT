@@ -4,7 +4,7 @@ from typing import Any
 
 from Z_MANAGER.core import desk
 
-__all__ = ["build_organization"]
+__all__ = ["build_organization", "build_workflows", "render_workflow_md"]
 
 _VERSION = 1
 _GENERAL_DOMAIN = "general"
@@ -16,6 +16,16 @@ _PROFILE_REQUIRED_KEYS = frozenset({"goal", "domains"})
 _PROFILE_ALLOWED_KEYS = frozenset({"goal", "domains", "roles"})
 _ROLE_REQUIRED_KEYS = frozenset({"id", "title", "mission", "domain"})
 _ROLE_ALLOWED_KEYS = frozenset({"id", "title", "mission", "domain", "skills", "tools"})
+_WORKFLOW_REQUIRED_KEYS = frozenset({"summary", "stages"})
+_WORKFLOW_LIST_FIELDS = (
+    "inputs",
+    "deliverables",
+    "checks",
+    "boundaries",
+    "skills",
+    "tools",
+)
+_WORKFLOW_ALLOWED_KEYS = _WORKFLOW_REQUIRED_KEYS | frozenset(_WORKFLOW_LIST_FIELDS)
 _LINE_BREAK_CHARS = frozenset({"\n", "\r", "\x0b", "\x0c", "\x85", "\u2028", "\u2029"})
 
 
@@ -236,3 +246,112 @@ def _build(profile: dict[str, Any]) -> dict[str, Any]:
         "domains": domains,
         "roles": roles,
     }
+
+
+def build_workflows(
+    raw_workflows: object, domains: dict[str, str]
+) -> dict[str, dict[str, Any]]:
+    """Validate domain-specific local workflow definitions."""
+    if not isinstance(raw_workflows, dict):
+        raise ValueError("workflows 必须为字典")
+    if not isinstance(domains, dict):
+        raise ValueError("domains 必须为字典")
+
+    normalized: dict[str, dict[str, Any]] = {}
+    for raw_domain, raw_wf in raw_workflows.items():
+        domain_id = _require_slug(raw_domain, "workflows 键")
+        if domain_id not in domains:
+            raise ValueError(f"workflows 引用了未声明的领域: {domain_id}")
+        if not isinstance(raw_wf, dict):
+            raise ValueError(f"workflows[{domain_id}] 必须为字典")
+        _check_keys(
+            raw_wf,
+            required=_WORKFLOW_REQUIRED_KEYS,
+            allowed=_WORKFLOW_ALLOWED_KEYS,
+            label=f"workflows[{domain_id}]",
+        )
+        summary = _require_line(raw_wf["summary"], f"workflows[{domain_id}].summary")
+        stages = _dedupe_lines(raw_wf["stages"], f"workflows[{domain_id}].stages")
+        if not stages:
+            raise ValueError(f"workflows[{domain_id}].stages 至少需要一个步骤")
+        wf: dict[str, Any] = {"summary": summary, "stages": stages}
+        for field in _WORKFLOW_LIST_FIELDS:
+            wf[field] = (
+                _dedupe_lines(raw_wf[field], f"workflows[{domain_id}].{field}")
+                if field in raw_wf
+                else []
+            )
+        normalized[domain_id] = wf
+    return {key: normalized[key] for key in sorted(normalized)}
+
+
+def render_workflow_md(cfg: dict[str, Any]) -> str:
+    """Render a concise local Markdown handbook for Orca/Codex sessions."""
+    org = cfg.get("organization", {})
+    domains = cfg.get("domains", {})
+    workflows = cfg.get("workflows", {})
+    roles = org.get("roles", [])
+    domain_roots = cfg.get("domain_roots", {})
+    project_roots = cfg.get("project_roots", {})
+
+    lines = ["# 我的本地工作流", ""]
+    if org.get("goal"):
+        lines.extend([f"**当前目标**：{org['goal']}", ""])
+    lines.extend(
+        [
+            "本文件由 `Z_ROOT` 根据你的领域和确认方案生成，仅保存在本机，不进入 Git。",
+            "在 Orca / Codex 等客户端打开项目目录后，Agent 会读取所属领域的工作流并核对进度。",
+            "",
+        ]
+    )
+
+    if workflows:
+        lines.extend(["## 领域工作流", ""])
+        for domain_id in sorted(workflows):
+            wf = workflows[domain_id]
+            label = domains.get(domain_id, domain_id)
+            lines.extend([f"### {label} (`{domain_id}`)", "", wf["summary"], ""])
+            if domain_id in domain_roots:
+                lines.append(f"- **工作区入口**：`{domain_roots[domain_id]}`")
+            lines.append(
+                "- **流程阶段**：" + " → ".join(wf["stages"])
+            )
+            for key, title in (
+                ("inputs", "输入来源"),
+                ("deliverables", "交付产物"),
+                ("checks", "自查与验收"),
+                ("boundaries", "确认边界"),
+                ("skills", "参考技能"),
+                ("tools", "声明工具"),
+            ):
+                items = wf.get(key) or []
+                if items:
+                    lines.append(f"- **{title}**：" + "；".join(items))
+            lines.append("")
+
+    if roles:
+        lines.extend(["## 职责分工", ""])
+        for role in roles:
+            domain_label = domains.get(role["domain"], role["domain"])
+            lines.append(
+                f"- **{role['title']} (`{role['id']}` · {domain_label})**：{role['mission']}"
+            )
+        lines.append("")
+
+    if project_roots:
+        lines.extend(["## 已绑定项目目录", ""])
+        for project_id in sorted(project_roots):
+            lines.append(f"- `{project_id}` → `{project_roots[project_id]}`")
+        lines.append("")
+
+    lines.extend(
+        [
+            "## 常用协作约定",
+            "",
+            "- 推进项目前先确认当前目录匹配的项目标识和 `revision`。",
+            "- 执行过程中按所属领域的流程阶段与自查项核对证据，区分完成、未测与阻塞。",
+            "- 外发、付费、提交、删除、安装技能或修改全局配置前，须先取得用户确认。",
+            "",
+        ]
+    )
+    return "\n".join(lines)

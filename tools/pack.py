@@ -1,13 +1,12 @@
-"""Build a portable distribution from the public list, never a recursive walk."""
+"""Build a portable Z_ROOT distribution from the explicit allowlist."""
 
-import argparse
 import os
 import tempfile
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AGENT_FILES = (
+FILES = (
     ".gitignore",
     "README.md",
     "AGENTS.md",
@@ -40,44 +39,35 @@ AGENT_FILES = (
     "tests/test_organization.py",
     "tests/test_routing.py",
 )
-FILES = AGENT_FILES + (
-    "init.py",
-    "Z_MANAGER/core/board.html",
-    "tests/test_starter.py",
-)
 
 
-def build(*, agent_only=False):
+def build():
     payload = {}
-    selected = AGENT_FILES if agent_only else FILES
-    for name in selected:
+    for name in FILES:
         src = ROOT / name
         if src.resolve() != src or not src.is_file() or src.is_symlink():
             raise ValueError(f"Missing or linked release file: {name}")
         payload[name] = src.read_bytes()
-    archive = "Z_ROOT-agent.zip" if agent_only else "Z_ROOT-starter.zip"
-    target = ROOT / "Z_MANAGER/releases" / archive
+    target = ROOT / "Z_MANAGER/releases/Z_ROOT.zip"
     if target.resolve() != target or target.is_symlink():
         raise ValueError("Unexpected output path")
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as f:
-        tmp = Path(f.name)
+    fd, tmp = tempfile.mkstemp(dir=target.parent)
     try:
-        with zipfile.ZipFile(tmp, "w") as out:
+        os.close(fd)
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as out:
             for name, content in payload.items():
                 info = zipfile.ZipInfo("Z_ROOT/" + name)
                 out.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED)
         with zipfile.ZipFile(tmp) as check:
-            if check.testzip() or len(check.namelist()) != len(selected):
+            if check.testzip() or len(check.namelist()) != len(FILES):
                 raise ValueError("Bad archive")
         os.replace(tmp, target)
     finally:
-        tmp.unlink(missing_ok=True)
+        if os.path.exists(tmp):
+            os.unlink(tmp)
     return target
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--agent-only", action="store_true", help="仅打包无前端版本")
-    options = parser.parse_args()
-    print(build(agent_only=options.agent_only or not (ROOT / "init.py").exists()))
+    print(build())

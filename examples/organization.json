@@ -4,6 +4,28 @@
     "field": "社区观察",
     "editing": "内容编辑"
   },
+  "workflows": {
+    "field": {
+      "summary": "在现场记录真实声音与环境细节，形成可复核的原始观察。",
+      "stages": ["明确路线与观察重点", "现场采集并记录编号", "整理原始观察与待核实项", "交由编辑核对"],
+      "inputs": ["路线图 route.md", "现场速记或录音"],
+      "deliverables": ["更新后的观察记录 observations.md", "待复核问题清单"],
+      "checks": ["每条记录有对应地点与时间", "未现场确认的内容已显式标注"],
+      "boundaries": ["公开发布路线信息前须经用户确认"],
+      "skills": [],
+      "tools": ["notes"]
+    },
+    "editing": {
+      "summary": "核对观察记录与路线一致性，编排成读者可用的散步指南。",
+      "stages": ["交叉比对观察与路线", "梳理叙事结构与提示", "标出缺失证据", "独立复核后归档"],
+      "inputs": ["观察记录 observations.md", "待复核问题清单"],
+      "deliverables": ["社区散步指南初稿", "核对结论"],
+      "checks": ["结论均能追溯到原始观察", "无虚构细节或未经确认的开放时间"],
+      "boundaries": ["对外发布或删除原记录须经用户确认"],
+      "skills": ["pdf"],
+      "tools": ["notes"]
+    }
+  },
   "roles": [
     {
       "id": "archive",

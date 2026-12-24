@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.pack import AGENT_FILES, ROOT
+from tools.pack import FILES, ROOT
 
 
 class AgentTests(unittest.TestCase):
@@ -18,11 +18,12 @@ class AgentTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
         self.root = self.base / "测试 空间"
-        for rel in AGENT_FILES:
+        for rel in FILES:
             dest = self.root / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, dest)
         self.config = self.root / "Z_MANAGER/local.json"
+        self.workflow_md = self.root / "Z_MANAGER/WORKFLOW.md"
         self.record = self.root / "Z_PROJECTS/records/walk/project.json"
         self.profile = self.base / "request.json"
         self.spec = json.loads(
@@ -76,20 +77,32 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(pre["new_records"], ["walk"])
         self.assertEqual(
             pre["writes"],
-            ["Z_PROJECTS/records/walk/project.json", "Z_MANAGER/local.json"],
+            [
+                "Z_PROJECTS/records/walk/project.json",
+                "Z_MANAGER/WORKFLOW.md",
+                "Z_MANAGER/local.json",
+            ],
         )
         self.assertIn("Z_SKILL", pre["new_directories"])
         self.cli("apply", self.profile, "--confirm", "stale", ok=False)
         self.assertFalse(self.config.exists())
+        self.assertFalse(self.workflow_md.exists())
         self.assertFalse(self.record.exists())
         self.assertEqual(self.apply()["new_records"], ["walk"])
-        self.assertTrue(self.cli("guide")["initialized"])
+        guide = self.cli("guide")
+        self.assertTrue(guide["initialized"])
+        self.assertTrue(guide["workflows_configured"])
+        self.assertTrue(self.workflow_md.is_file())
+        handbook = self.workflow_md.read_text("utf8")
+        self.assertIn("明确路线与观察重点 → 现场采集并记录编号", handbook)
+        self.assertIn("交叉比对观察与路线", handbook)
         org = self.cli("roles")
         self.assertEqual(org["goal"], self.spec["goal"])
         self.assertEqual(
             {r["id"] for r in org["roles"]},
             {"lead", "review", "field", "editing", "archive"},
         )
+        self.assertFalse((self.root / "init.py").exists())
         self.assertFalse((self.root / "Z_WORKSPACE/desk").exists())
         self.assertFalse((self.root / "Z_MANAGER/core/board.html").exists())
         self.assertTrue((self.root / "Z_SKILL").is_dir())
@@ -273,7 +286,25 @@ class AgentTests(unittest.TestCase):
             self.assertNotIn("brief", result)
         brief = self.cli("context", "--brief", cwd=cwd)
         self.assertIn("林荫道", brief["brief"])
+        self.assertIn("工作流阶段", brief["brief"])
+        self.assertIn("明确路线与观察重点", brief["brief"])
+        self.assertEqual(brief["workflow"]["stages"][0], "明确路线与观察重点")
         self.assertNotIn("另一项目", brief["brief"])
+        wf_all = self.cli("workflow")
+        self.assertEqual(set(wf_all["workflows"]), {"field", "editing"})
+        self.assertEqual(wf_all["handbook"], "Z_MANAGER/WORKFLOW.md")
+        wf_domain = self.cli("workflow", "--domain", "editing")
+        self.assertEqual(wf_domain["workflow"]["deliverables"][0], "社区散步指南初稿")
+        wf_cwd_domain = self.cli("workflow", "--cwd", cwd.parent)
+        self.assertEqual(wf_cwd_domain["kind"], "domain")
+        self.assertEqual(wf_cwd_domain["workflow"]["stages"][0], "明确路线与观察重点")
+        wf_cwd_proj = self.cli("workflow", "--cwd", cwd)
+        self.assertEqual(wf_cwd_proj["kind"], "project")
+        self.assertEqual(wf_cwd_proj["domain"], "field")
+        self.assertEqual(self.cli("workflow", "--cwd", self.base)["kind"], "unmatched")
+        self.assertEqual(
+            self.cli("workflow", "--cwd", self.root / "Z_MEMORY")["kind"], "blocked"
+        )
         original = json.loads(self.record.read_text("utf8"))
         args = [
             "checkpoint",
@@ -351,8 +382,34 @@ class AgentTests(unittest.TestCase):
                 }
             ],
         )
+        self.assertEqual(
+            report["workflows"],
+            [
+                {"domain": "editing", "skills": {"pdf": ["single"]}, "tools": {"notes": "declared"}},
+                {"domain": "field", "skills": {}, "tools": {"notes": "declared"}},
+            ],
+        )
         self.assertEqual(report["mcp"][0]["state"], "declared")
         self.assertEqual(self.config.read_bytes(), old)
+
+    def test_workflow_validation_and_conflict(self):
+        self.spec["workflows"]["unknown"] = {"summary": "test", "stages": ["step"]}
+        self.save()
+        self.cli("plan", self.profile, ok=False)
+        del self.spec["workflows"]["unknown"]
+        self.spec["workflows"]["field"]["stages"] = []
+        self.save()
+        self.cli("plan", self.profile, ok=False)
+        self.spec["workflows"]["field"]["stages"] = ["阶段一", "阶段二"]
+        self.save()
+        self.apply()
+        before = self.config.read_bytes()
+        before_md = self.workflow_md.read_bytes()
+        self.spec["workflows"]["field"]["stages"] = ["冲突改动"]
+        self.save()
+        self.cli("plan", self.profile, ok=False)
+        self.assertEqual(self.config.read_bytes(), before)
+        self.assertEqual(self.workflow_md.read_bytes(), before_md)
 
     def test_lock_and_profile_validation(self):
         lock = self.root / "Z_MANAGER/.organization.lock"

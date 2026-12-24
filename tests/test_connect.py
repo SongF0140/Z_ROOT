@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.pack import AGENT_FILES, ROOT
+from tools.pack import FILES, ROOT
 from Z_MANAGER.core import connect as mod
 
 
@@ -155,7 +155,7 @@ class ConnectionTests(unittest.TestCase):
         self.assertEqual([p.name for p in target.iterdir()], ["marker"])
 
     def test_clone_layout_excludes_nested_repository_and_private_data(self):
-        for name in AGENT_FILES:
+        for name in FILES:
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes((ROOT / name).read_bytes())
@@ -192,7 +192,7 @@ class ConnectionTests(unittest.TestCase):
             )
         self.assertFalse(self.codex.exists())
         self.assertFalse(self.agy.exists())
-        run("tools/pack.py", "--agent-only")
-        with zipfile.ZipFile(self.root / "Z_MANAGER/releases/Z_ROOT-agent.zip") as z:
-            self.assertEqual(len(z.namelist()), len(AGENT_FILES))
+        run("tools/pack.py")
+        with zipfile.ZipFile(self.root / "Z_MANAGER/releases/Z_ROOT.zip") as z:
+            self.assertEqual(len(z.namelist()), len(FILES))
             self.assertFalse(any("Z_ROOT/Z_SKILL/" in name for name in z.namelist()))
