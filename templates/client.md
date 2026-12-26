@@ -20,7 +20,7 @@ python -B zroot.py connect --client codex --client antigravity --confirm "<confi
 
 ## 建议放入客户端的文字
 
-> 用户要求继续、查看或保存本地项目进度时，在当前工作目录执行 `python -B "<Z_ROOT 绝对目录>/zroot.py" context`。命中唯一项目且需要恢复时追加 `--brief`，只使用该项目摘要。遇到 ambiguous 先询问，unmatched 与 domain 不关联其他项目，blocked 停止。按需读取该仓库的 AGENTS.md。仅在用户同意记录时使用 checkpoint，冲突时重新读取。普通聊天无需加载。
+> 仅在用户要求继续、查询或保存本地项目进度时，在当前工作目录执行 `python -B "<Z_ROOT 绝对目录>/zroot.py" context`。命中唯一项目且需要恢复时追加 `--brief`，只使用该项目摘要。domain 只报告领域，unmatched 不关联项目，ambiguous 先确认，blocked 停止。获准保存时用 checkpoint --expect 和本次 revision，冲突先重读。普通聊天不调用。
 
 ## 验收与撤销
 

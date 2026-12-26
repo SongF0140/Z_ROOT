@@ -8,7 +8,7 @@
 
 需要 Python 3.10+（仅用标准库）和能读本机文件、运行命令的 Agent 客户端。克隆本身不会改动你的电脑或客户端设置。
 
-## 拆开后会发生什么
+## 首次搭建与日常使用
 
 1. **读懂你的领域**
    Agent 先问你做什么领域、最近最想推进什么、愿意授权它只读查看哪些现有目录或资料。不扫用户主目录、不搬家、不读凭据。
@@ -19,9 +19,9 @@
    - 哪些动作必须先问你确认
    - 绑定你的工作区、项目目录、角色分工和常用技能
 3. **预览后落盘**
-   确认方案后，才会写入本机的 `Z_MANAGER/local.json`、`Z_MANAGER/WORKFLOW.md` 和项目档案。重复执行会保留已有进度，不会覆盖旧数据。
+   用本机的 `Z_MANAGER/request.json` 预览方案，核对实际写入清单和回退办法。确认后才更新 `Z_MANAGER/local.json`、`Z_MANAGER/WORKFLOW.md` 和新项目档案。重复应用相同方案会保留已有进度。
 4. **日常直接干活**
-   以后你在任意已登记的项目目录打开 Orca 或 Codex，直接说“继续”。Agent 会自动取回**这个项目的上次进度 + 你这个领域的本地工作流**，按你的标准往下做、自查、经你同意再保存进度。
+   在能读取接续指引的客户端，从已登记的项目目录说“继续”。命中唯一项目后，助手会核对进度和领域工作流，在授权范围内完成任务并自查。保存进度需经你同意。只匹配到领域时仅报告领域，可另行查看该领域工作流。
 
 ## 配套技能库 Z_SKILL（可选）
 
@@ -51,7 +51,7 @@ Git 与分发包采用默认全忽略 + 显式白名单，只收录通用模板�
 
 ## 供 Agent 调用的命令参考
 
-所有命令均在 `Z_ROOT` 目录执行，使用 UTF-8 JSON（部分系统将 `python` 命名为 `python3`）。
+下列示例从 `Z_ROOT` 运行，结果使用 UTF-8 JSON。日常接续应保持工程工作目录，用 `zroot.py` 的绝对路径。参见[搭建与盘点](.agents/skills/z-root/SKILL.md)和[项目交接](templates/agent.md)。
 
 ```sh
 python -B zroot.py guide                                     # 检查是否已初始化及 Z_SKILL 状态
@@ -65,8 +65,9 @@ python -B zroot.py roles                                     # 查看角色职�
 python -B zroot.py inventory --skill package=.agents/skills  # 只读盘点显式指定的 Skill / MCP
 python -B zroot.py client                                    # 生成临时会话指引
 python -B zroot.py connect --client codex --client antigravity
-python -B zroot.py context --cwd "<项目目录>" --brief        # 定位项目并取回摘要与领域工作流
-python -B zroot.py checkpoint --cwd "<项目目录>" --expect "<revision>" --resume "..." --next "..."
+python -B zroot.py context --cwd "<工程目录>"               # 先定位，查看匹配状态
+python -B zroot.py context --cwd "<工程目录>" --brief       # 唯一命中项目且需要进度时取摘要
+python -B zroot.py checkpoint --cwd "<工程目录>" --expect "<revision>" --resume "..." --next "..."  # 获准后保存
 ```
 
 说明：

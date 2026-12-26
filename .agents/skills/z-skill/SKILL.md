@@ -5,11 +5,11 @@ description: 用户初次组建 Z_ROOT、选择接入配套的 Z_SKILL 仓库或
 
 # 把配套技能库接入 Z_ROOT
 
-从本技能所在目录向上三级找到 Z_ROOT。以它为工作目录运行 `python -B zroot.py guide`，检查 `z_skill`。即使用户克隆的是 Z_ROOT 的分叉，默认上游始终是 [SongF0140/Z_SKILL](https://github.com/SongF0140/Z_SKILL)。
+从本技能目录向上三级找到 Z_ROOT。在总根复用本轮 `guide` 给出的 `z_skill`，缺少结果时运行 `python -B zroot.py guide`。默认上游为 [SongF0140/Z_SKILL](https://github.com/SongF0140/Z_SKILL)。
 
-1. 已有内容、文件或联接时保留原件，不拉取、不改远端、不覆盖、不挪动。现有联接可继续指向外部源库。只在用户同意后核对其真实来源。
+1. 状态为 `existing`、`linked` 或 `occupied` 时保留原件，跳过克隆。不拉取、不改远端、不覆盖、不挪动。核对联接来源须获授权。
 2. 只有 `missing` 或 `empty` 可接入。用一句话询问“要把 SongF0140 的配套技能库下载到当前总根的 Z_SKILL 子目录吗？这一步只下载，稍后再选要启用的技能。” 用户已经明确同意本次克隆时无需再问。可选择跳过。
-3. 获准后再次确认入口仍是空目录或缺失，在 Z_ROOT 根目录执行下面两条命令。不要在上一级建平行仓库，不使用强制参数，不把仓库作为父库的子模块提交。
+3. 获准后重新运行 `guide`，确认入口仍是空目录或缺失，在 Z_ROOT 根目录执行下面两条命令。不要在上一级建平行仓库，不使用强制参数，不把仓库作为父库的子模块提交。
 
 ```sh
 git clone https://github.com/SongF0140/Z_SKILL.git Z_SKILL
