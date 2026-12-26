@@ -385,7 +385,11 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(
             report["workflows"],
             [
-                {"domain": "editing", "skills": {"pdf": ["single"]}, "tools": {"notes": "declared"}},
+                {
+                    "domain": "editing",
+                    "skills": {"pdf": ["single"]},
+                    "tools": {"notes": "declared"},
+                },
                 {"domain": "field", "skills": {}, "tools": {"notes": "declared"}},
             ],
         )

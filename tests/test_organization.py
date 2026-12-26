@@ -5,7 +5,7 @@ import re
 import unittest
 
 from Z_MANAGER.core import desk
-from Z_MANAGER.core.organization import build_organization
+from Z_MANAGER.core.organization import build_organization, build_workflows
 
 _EXPECTED_TOP_KEYS = {"version", "goal", "domains", "roles"}
 _EXPECTED_ROLE_KEYS = {"id", "title", "mission", "domain", "skills", "tools"}
@@ -593,6 +593,27 @@ class TestBuildOrganization(unittest.TestCase):
         first["roles"][-1]["tools"].append("额外工具")
         self.assertEqual(profile_a, snapshot_a)
         self.assertEqual(build_organization(profile_a), second)
+
+
+class TestBuildWorkflows(unittest.TestCase):
+    def test_invalid_workflow_objects_identify_the_field(self) -> None:
+        domains = {"field": "社区观察"}
+        cases = (
+            ([], domains, "workflows 必须为字典"),
+            ({}, None, "domains 必须为字典"),
+            ({"field": []}, domains, "workflows[field] 必须为字典"),
+        )
+        for workflows, declared, message in cases:
+            with self.subTest(message=message):
+                with self.assertRaises(ValueError) as error:
+                    build_workflows(workflows, declared)
+                self.assertEqual(str(error.exception), message)
+
+    def test_invalid_stage_list_keeps_its_type_error(self) -> None:
+        workflows = {"field": {"summary": "现场记录", "stages": "采集"}}
+        with self.assertRaises(TypeError) as error:
+            build_workflows(workflows, {"field": "社区观察"})
+        self.assertEqual(str(error.exception), "workflows[field].stages 必须为列表")
 
 
 if __name__ == "__main__":

@@ -55,6 +55,12 @@ def _require_line(value: object, field: str) -> str:
     return value
 
 
+def _require_dict(value: object, field: str) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise TypeError(f"{field} 必须为字典")
+    return value
+
+
 def _dedupe_lines(values: object, field: str) -> list[str]:
     if not isinstance(values, list):
         raise TypeError(f"{field} 必须为列表")
@@ -171,8 +177,7 @@ def build_organization(profile: dict[str, Any]) -> dict[str, Any]:
 
 
 def _build(profile: dict[str, Any]) -> dict[str, Any]:
-    if not isinstance(profile, dict):
-        raise TypeError("profile 必须为字典")
+    _require_dict(profile, "profile")
 
     _check_keys(
         profile,
@@ -202,8 +207,7 @@ def _build(profile: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(raw_roles, list):
             raise ValueError("roles 必须为列表")
         for idx, raw_role in enumerate(raw_roles):
-            if not isinstance(raw_role, dict):
-                raise TypeError(f"roles[{idx}] 必须为字典")
+            _require_dict(raw_role, f"roles[{idx}]")
             _check_keys(
                 raw_role,
                 required=_ROLE_REQUIRED_KEYS,
@@ -248,22 +252,27 @@ def _build(profile: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _workflow_dict(value: object, field: str) -> dict[str, Any]:
+    # Preserve ValueError for workflow objects without masking list field TypeErrors.
+    try:
+        return _require_dict(value, field)
+    except TypeError as error:
+        raise ValueError(str(error)) from error
+
+
 def build_workflows(
     raw_workflows: object, domains: dict[str, str]
 ) -> dict[str, dict[str, Any]]:
     """Validate domain-specific local workflow definitions."""
-    if not isinstance(raw_workflows, dict):
-        raise ValueError("workflows 必须为字典")
-    if not isinstance(domains, dict):
-        raise ValueError("domains 必须为字典")
+    workflows = _workflow_dict(raw_workflows, "workflows")
+    _workflow_dict(domains, "domains")
 
     normalized: dict[str, dict[str, Any]] = {}
-    for raw_domain, raw_wf in raw_workflows.items():
+    for raw_domain, value in workflows.items():
         domain_id = _require_slug(raw_domain, "workflows 键")
         if domain_id not in domains:
             raise ValueError(f"workflows 引用了未声明的领域: {domain_id}")
-        if not isinstance(raw_wf, dict):
-            raise ValueError(f"workflows[{domain_id}] 必须为字典")
+        raw_wf = _workflow_dict(value, f"workflows[{domain_id}]")
         _check_keys(
             raw_wf,
             required=_WORKFLOW_REQUIRED_KEYS,
@@ -313,9 +322,7 @@ def render_workflow_md(cfg: dict[str, Any]) -> str:
             lines.extend([f"### {label} (`{domain_id}`)", "", wf["summary"], ""])
             if domain_id in domain_roots:
                 lines.append(f"- **工作区入口**：`{domain_roots[domain_id]}`")
-            lines.append(
-                "- **流程阶段**：" + " → ".join(wf["stages"])
-            )
+            lines.append("- **流程阶段**：" + " → ".join(wf["stages"]))
             for key, title in (
                 ("inputs", "输入来源"),
                 ("deliverables", "交付产物"),

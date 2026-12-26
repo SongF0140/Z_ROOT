@@ -202,7 +202,9 @@ def proposal(root, profile):
         elif path.resolve() != path or not stat.S_ISDIR(path.lstat().st_mode):
             raise ValueError(f"本地目录异常 {name}")
     workflow_path = desk.workflow_file
-    workflow_before = workflow_path.read_text("utf8") if workflow_path.exists() else None
+    workflow_before = (
+        workflow_path.read_text("utf8") if workflow_path.exists() else None
+    )
     rendered_workflow = render_workflow_md(cfg) if cfg.get("workflows") else None
     workflow_changed = (
         rendered_workflow is not None and rendered_workflow != workflow_before
